@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rememberme/theme/app_colors.dart';
+import '../splash/route/route.dart';
 void main() {
   runApp(const MyApp());
 }
@@ -13,9 +14,11 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Remember Me',
+      initialRoute: AppRoutes.splash,
+      routes: AppRoutes.routes,
       theme: ThemeData(
-       scaffoldBackgroundColor: AppColors.backgroundColor, //tema do app
-       colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary), 
+       scaffoldBackgroundColor: AppColors.preto,
+       colorScheme: ColorScheme.fromSeed(seedColor: AppColors.azulroyal),
     
       ),
     );
