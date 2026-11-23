@@ -1,0 +1,23 @@
+
+import 'package:flutter/material.dart';
+import 'package:rememberme/homepage.dart';
+import 'package:rememberme/register_page.dart';
+import 'package:rememberme/splash_page.dart';
+
+class AppRoutes {
+  static const String splash = '/';
+  static const String login = '/login';
+  static const String home = '/home';
+  static const String register = '/register';
+  static const String forgotPassword = '/forgot-password';
+  static const String profile = '/profile';
+  static const String settings = '/settings';
+  static const String calendario = '/calendario';
+  static const String lembretes = '/lembretes';
+
+  static final Map<String, WidgetBuilder> routes = {
+    splash: (_) => const SplashPage(),
+    login: (_) => const LoginPage(),
+    register: (_) => const RegisterPage(),
+  };
+}
