@@ -73,10 +73,7 @@ class AuthPageLayout extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (footer != null) ...[
-                    const SizedBox(height: 20),
-                    footer!,
-                  ],
+                  if (footer != null) ...[const SizedBox(height: 20), footer!],
                 ],
               ),
             ),
@@ -162,10 +159,7 @@ class AuthPrimaryButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        child: Text(
-          label,
-          style: const TextStyle(fontWeight: FontWeight.w600),
-        ),
+        child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
       ),
     );
   }

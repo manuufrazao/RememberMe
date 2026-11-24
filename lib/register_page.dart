@@ -110,12 +110,11 @@ class _RegisterPageState extends State<RegisterPage> {
                 return null;
               },
               suffixIcon: IconButton(
-                tooltip:
-                    _obscureConfirmation ? 'Mostrar senha' : 'Ocultar senha',
+                tooltip: _obscureConfirmation
+                    ? 'Mostrar senha'
+                    : 'Ocultar senha',
                 onPressed: () {
-                  setState(
-                    () => _obscureConfirmation = !_obscureConfirmation,
-                  );
+                  setState(() => _obscureConfirmation = !_obscureConfirmation);
                 },
                 icon: Icon(
                   _obscureConfirmation
@@ -130,18 +129,17 @@ class _RegisterPageState extends State<RegisterPage> {
           ],
         ),
       ),
-      footer: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      footer: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           const Text(
             'Já tem uma conta? ',
             style: TextStyle(color: Color(0xFFB7BFCE)),
           ),
           TextButton(
-            onPressed: () => Navigator.pushReplacementNamed(
-              context,
-              AppRoutes.login,
-            ),
+            onPressed: () =>
+                Navigator.pushReplacementNamed(context, AppRoutes.login),
             child: const Text('Entrar'),
           ),
         ],

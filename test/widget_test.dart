@@ -13,6 +13,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Bem-vindo de volta'), findsOneWidget);
+    await tester.ensureVisible(find.text('Cadastre-se'));
     await tester.tap(find.text('Cadastre-se'));
     await tester.pumpAndSettle();
 

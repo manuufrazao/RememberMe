@@ -92,8 +92,9 @@ class _LoginPageState extends State<LoginPage> {
           ],
         ),
       ),
-      footer: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      footer: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           const Text(
             'Ainda não tem uma conta? ',

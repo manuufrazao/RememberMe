@@ -49,11 +49,7 @@ class _SplashPageState extends State<SplashPage> {
                   ),
                 ],
               ),
-              child: Icon(
-                Icons.alarm_rounded,
-                color: authBlue,
-                size: 112,
-              ),
+              child: Icon(Icons.alarm_rounded, color: authBlue, size: 112),
             ),
             SizedBox(height: 24),
             Text(
@@ -74,10 +70,7 @@ class _SplashPageState extends State<SplashPage> {
             SizedBox(
               width: 24,
               height: 24,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: authBlue,
-              ),
+              child: CircularProgressIndicator(strokeWidth: 2, color: authBlue),
             ),
           ],
         ),
