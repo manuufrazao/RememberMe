@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 const authBlue = Color(0xFF4387FF);
 const authBackground = Color(0xFF080B14);
@@ -140,18 +141,20 @@ class AuthPrimaryButton extends StatelessWidget {
   const AuthPrimaryButton({
     required this.label,
     required this.onPressed,
+    this.isLoading = false,
     super.key,
   });
 
   final String label;
   final VoidCallback onPressed;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: 50,
       child: FilledButton(
-        onPressed: onPressed,
+        onPressed: isLoading ? null : onPressed,
         style: FilledButton.styleFrom(
           backgroundColor: authBlue,
           foregroundColor: Colors.white,
@@ -159,16 +162,36 @@ class AuthPrimaryButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+        child: isLoading
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              )
+            : Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
       ),
     );
   }
 }
 
-void showAuthNotConfiguredMessage(BuildContext context) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(
-      content: Text('Conecte o Firebase para habilitar a autenticação.'),
-    ),
-  );
+void showAuthErrorMessage(BuildContext context, FirebaseAuthException error) {
+  final message = switch (error.code) {
+    'invalid-email' => 'O e-mail informado é inválido.',
+    'user-not-found' ||
+    'wrong-password' ||
+    'invalid-credential' => 'E-mail ou senha incorretos.',
+    'email-already-in-use' => 'Este e-mail já está cadastrado.',
+    'weak-password' => 'Escolha uma senha mais forte.',
+    'user-disabled' => 'Esta conta foi desativada.',
+    'too-many-requests' => 'Muitas tentativas. Tente novamente mais tarde.',
+    'network-request-failed' => 'Verifique sua conexão e tente novamente.',
+    'operation-not-allowed' =>
+      'Este método de autenticação não está habilitado.',
+    _ => error.message ?? 'Não foi possível concluir a autenticação.',
+  };
+
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 }

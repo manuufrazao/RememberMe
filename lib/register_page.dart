@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:rememberme/app_routes.dart';
 import 'package:rememberme/auth_widgets.dart';
 
@@ -17,6 +18,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
   bool _obscureConfirmation = true;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -44,9 +46,27 @@ class _RegisterPageState extends State<RegisterPage> {
     return null;
   }
 
-  void _submit() {
-    if (_formKey.currentState!.validate()) {
-      showAuthNotConfiguredMessage(context);
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isLoading = true);
+    try {
+      final credential = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+          );
+      await credential.user?.updateDisplayName(_nameController.text.trim());
+      if (!mounted) return;
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        AppRoutes.home,
+        (route) => false,
+      );
+    } on FirebaseAuthException catch (error) {
+      if (mounted) showAuthErrorMessage(context, error);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -125,7 +145,11 @@ class _RegisterPageState extends State<RegisterPage> {
               ),
             ),
             const SizedBox(height: 24),
-            AuthPrimaryButton(label: 'Criar conta', onPressed: _submit),
+            AuthPrimaryButton(
+              label: 'Criar conta',
+              onPressed: _submit,
+              isLoading: _isLoading,
+            ),
           ],
         ),
       ),

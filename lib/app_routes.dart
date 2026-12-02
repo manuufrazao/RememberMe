@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:rememberme/forgot_password_page.dart';
+import 'package:rememberme/home_page.dart';
 import 'package:rememberme/homepage.dart';
 import 'package:rememberme/register_page.dart';
 import 'package:rememberme/splash_page.dart';
@@ -17,6 +19,8 @@ class AppRoutes {
   static final Map<String, WidgetBuilder> routes = {
     splash: (_) => const SplashPage(),
     login: (_) => const LoginPage(),
+    home: (_) => const HomePage(),
     register: (_) => const RegisterPage(),
+    forgotPassword: (_) => const ForgotPasswordPage(),
   };
 }
