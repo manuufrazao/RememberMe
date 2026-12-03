@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "135986190600",
+    "project_id": "rememberme-9db74",
+    "storage_bucket": "rememberme-9db74.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:135986190600:android:b8fdfad62b3540445fb4bd",
+        "android_client_info": {
+          "package_name": "com.example.rememberme"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBkAktz_g1G3AeTjQiq_OyNkRvqODh8lDU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
