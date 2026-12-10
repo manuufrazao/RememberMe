@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:rememberme/auth_widgets.dart';
+import 'package:rememberme/app_routes.dart';
+import 'package:rememberme/routine_data.dart';
+import 'package:rememberme/routine_shell.dart';
+import 'package:rememberme/task_dialog.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -9,70 +12,140 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  int _selectedIndex = 0;
-
-  void _selectTab(int index) {
-    setState(() => _selectedIndex = index);
+  Future<void> _addTask() async {
+    final added = await showAddTaskDialog(context, initialDate: DateTime.now());
+    if (added && mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: authBackground,
-      appBar: AppBar(
-        backgroundColor: authBackground,
-        titleSpacing: 24,
-        title: const Row(
-          children: [
-            Icon(Icons.alarm_rounded, color: authBlue),
-            SizedBox(width: 10),
-            Text('RememberMe', style: TextStyle(fontWeight: FontWeight.w700)),
-          ],
-        ),
-      ),
-      body: SafeArea(
-        top: false,
-        child: IndexedStack(
-          index: _selectedIndex,
-          children: [
-            _HomeTab(
-              onOpenCalendar: () => _selectTab(1),
-              onOpenTrophies: () => _selectTab(2),
+    final tasks = RoutineStore.tasksFor(DateTime.now());
+    return RoutineShell(
+      selectedIndex: 0,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 26, 20, 30),
+        children: [
+          const Text(
+            'SEU ESPAÇO DE ROTINA',
+            style: TextStyle(
+              color: routineBlue,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.05,
             ),
-            const _EmptyTab(
-              icon: Icons.calendar_month_rounded,
-              title: 'Seu calendário',
-              message: 'As datas importantes e os lembretes que você criar aparecerão aqui.',
-            ),
-            const _EmptyTab(
-              icon: Icons.emoji_events_rounded,
-              title: 'Seus troféus',
-              message: 'Suas conquistas vão aparecer aqui conforme você usar o RememberMe.',
-            ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: _selectTab,
-        backgroundColor: const Color(0xFF111624),
-        indicatorColor: authBlue.withValues(alpha: 0.2),
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        destinations: const [
-          NavigationDestination(
-            icon: _SeesawIcon(color: Color(0xFFB7BFCE)),
-            selectedIcon: _SeesawIcon(color: authBlue),
-            label: 'Início',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_month_outlined),
-            selectedIcon: Icon(Icons.calendar_month_rounded),
-            label: 'Calendário',
+          const SizedBox(height: 12),
+          const Text(
+            'Bom dia!',
+            style: TextStyle(
+              color: routineInk,
+              fontSize: 35,
+              height: 1.1,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -1.1,
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.emoji_events_outlined),
-            selectedIcon: Icon(Icons.emoji_events_rounded),
-            label: 'Troféus',
+          const SizedBox(height: 8),
+          const Text(
+            'Organize seu dia e siga no seu ritmo.',
+            style: TextStyle(color: routineMuted, fontSize: 16),
+          ),
+          const SizedBox(height: 25),
+          _AssistantCard(
+            onTap: () => Navigator.pushNamed(context, AppRoutes.chat),
+          ),
+          const SizedBox(height: 22),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: routineBorder),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEEF3FF),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.calendar_month_rounded,
+                          color: routineBlue,
+                          size: 21,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Compromissos de hoje',
+                              style: TextStyle(
+                                color: routineInk,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 17,
+                              ),
+                            ),
+                            Text(
+                              '${tasks.length} ${tasks.length == 1 ? 'compromisso' : 'compromissos'}',
+                              style: const TextStyle(
+                                color: routineMuted,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton.filledTonal(
+                        tooltip: 'Adicionar compromisso',
+                        onPressed: _addTask,
+                        style: IconButton.styleFrom(
+                          backgroundColor: const Color(0xFFE2E6FA),
+                          foregroundColor: routineInk,
+                        ),
+                        icon: const Icon(Icons.add_rounded),
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 20, color: routineBorder),
+                  if (tasks.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 22),
+                      child: Text(
+                        'Seu dia está livre por enquanto.',
+                        style: TextStyle(color: routineMuted),
+                      ),
+                    )
+                  else
+                    ...tasks.map(
+                      (task) => _TaskRow(
+                        task: task,
+                        onChanged: (value) =>
+                            setState(() => task.isDone = value),
+                        onDelete: () =>
+                            setState(() => RoutineStore.tasks.remove(task)),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          TextButton.icon(
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.calendario),
+            icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+            label: const Text('Ver minha rotina no calendário'),
+            style: TextButton.styleFrom(
+              foregroundColor: routineBlue,
+              alignment: Alignment.centerLeft,
+            ),
           ),
         ],
       ),
@@ -80,243 +153,151 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-class _HomeTab extends StatelessWidget {
-  const _HomeTab({required this.onOpenCalendar, required this.onOpenTrophies});
+class _AssistantCard extends StatelessWidget {
+  const _AssistantCard({required this.onTap});
 
-  final VoidCallback onOpenCalendar;
-  final VoidCallback onOpenTrophies;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-      children: [
-        const Text(
-          'Olá, que bom ter você aqui!',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 26,
-            fontWeight: FontWeight.w700,
-          ),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(24, 21, 24, 24),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF192D58), Color(0xFF17264B)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
-        const SizedBox(height: 8),
-        const Text(
-          'Um espaço para guardar o que importa.',
-          style: TextStyle(color: Color(0xFFB7BFCE), fontSize: 15),
-        ),
-        const SizedBox(height: 24),
-        Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF4387FF), Color(0xFF2756B7)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
             children: [
-              const Icon(
-                Icons.lightbulb_outline_rounded,
-                color: Colors.white,
-                size: 32,
+              Icon(
+                Icons.auto_awesome_rounded,
+                color: Color(0xFFB8D5FF),
+                size: 16,
               ),
-              const SizedBox(height: 20),
-              const Text(
-                'Não deixe momentos importantes passarem.',
+              SizedBox(width: 8),
+              Text(
+                'ASSISTENTE REMEMBERME',
                 style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 21,
-                  fontWeight: FontWeight.w700,
+                  color: Color(0xFFC7D8F4),
+                  fontSize: 12,
+                  letterSpacing: 0.8,
+                  fontWeight: FontWeight.w800,
                 ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Organize suas datas especiais e acompanhe tudo em um só lugar.',
-                style: TextStyle(color: Color(0xFFE7EEFF), height: 1.4),
-              ),
-              const SizedBox(height: 20),
-              FilledButton.tonal(
-                onPressed: onOpenCalendar,
-                style: FilledButton.styleFrom(
-                  foregroundColor: const Color(0xFF1E4CA5),
-                  backgroundColor: Colors.white,
-                ),
-                child: const Text('Ver calendário'),
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 28),
-        const Text(
-          'Seu espaço',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 19,
-            fontWeight: FontWeight.w700,
+          const SizedBox(height: 14),
+          const Text(
+            'Um passo de\ncada vez.',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 29,
+              height: 1.05,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.5,
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        _QuickLinkCard(
-          icon: Icons.calendar_month_rounded,
-          title: 'Calendário',
-          subtitle: 'Acesse suas datas importantes',
-          onTap: onOpenCalendar,
-        ),
-        const SizedBox(height: 12),
-        _QuickLinkCard(
-          icon: Icons.emoji_events_rounded,
-          title: 'Troféus',
-          subtitle: 'Acompanhe suas conquistas',
-          onTap: onOpenTrophies,
-        ),
-      ],
+          const SizedBox(height: 10),
+          const Text(
+            'Está difícil começar? Converse sobre o que pesa e encontre um pequeno próximo passo.',
+            style: TextStyle(
+              color: Color(0xFFE0E9FA),
+              fontSize: 15,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.tonalIcon(
+            onPressed: onTap,
+            icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+            label: const Text('Conversar agora'),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFB8D5FF),
+              foregroundColor: routineInk,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _EmptyTab extends StatelessWidget {
-  const _EmptyTab({
-    required this.icon,
-    required this.title,
-    required this.message,
+class _TaskRow extends StatelessWidget {
+  const _TaskRow({
+    required this.task,
+    required this.onChanged,
+    required this.onDelete,
   });
 
-  final IconData icon;
-  final String title;
-  final String message;
+  final RoutineTask task;
+  final ValueChanged<bool> onChanged;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    return Column(
+      children: [
+        Row(
           children: [
-            Container(
-              width: 88,
-              height: 88,
-              decoration: BoxDecoration(
-                color: authBlue.withValues(alpha: 0.14),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, color: authBlue, size: 42),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              title,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
+            Checkbox(
+              value: task.isDone,
+              onChanged: (value) => onChanged(value ?? false),
+              activeColor: routineBlue,
+              side: const BorderSide(color: routineMuted, width: 1.5),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4),
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Color(0xFFB7BFCE),
-                fontSize: 15,
-                height: 1.5,
+            Expanded(
+              child: GestureDetector(
+                onTap: () => onChanged(!task.isDone),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      task.title,
+                      style: TextStyle(
+                        color: routineInk,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        decoration: task.isDone
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${RoutineStore.formatTime(task.time)}  ·  ${task.category}',
+                      style: const TextStyle(color: routineMuted, fontSize: 14),
+                    ),
+                  ],
+                ),
               ),
+            ),
+            PopupMenuButton<String>(
+              tooltip: 'Opções do compromisso',
+              icon: const Icon(Icons.more_vert_rounded, color: routineMuted),
+              onSelected: (value) {
+                if (value == 'delete') onDelete();
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem(
+                  value: 'delete',
+                  child: Text('Excluir compromisso'),
+                ),
+              ],
             ),
           ],
         ),
-      ),
+        const Divider(height: 1, color: routineBorder),
+      ],
     );
   }
-}
-
-class _QuickLinkCard extends StatelessWidget {
-  const _QuickLinkCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: const Color(0xFF151B2A),
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: ListTile(
-        onTap: onTap,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: Icon(icon, color: authBlue, size: 28),
-        title: Text(
-          title,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        subtitle: Text(
-          subtitle,
-          style: const TextStyle(color: Color(0xFFB7BFCE)),
-        ),
-        trailing: const Icon(
-          Icons.chevron_right_rounded,
-          color: Color(0xFFB7BFCE),
-        ),
-      ),
-    );
-  }
-}
-
-class _SeesawIcon extends StatelessWidget {
-  const _SeesawIcon({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      size: const Size(24, 24),
-      painter: _SeesawPainter(color),
-    );
-  }
-}
-
-class _SeesawPainter extends CustomPainter {
-  const _SeesawPainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..style = PaintingStyle.stroke;
-
-    canvas.drawLine(const Offset(3, 8), const Offset(21, 13), paint);
-    canvas.drawLine(const Offset(5, 8), const Offset(5, 5), paint);
-    canvas.drawLine(const Offset(3.5, 5), const Offset(6.5, 5), paint);
-    canvas.drawLine(const Offset(19, 13), const Offset(19, 16), paint);
-    canvas.drawLine(const Offset(17.5, 16), const Offset(20.5, 16), paint);
-
-    final support = Path()
-      ..moveTo(12, 10.5)
-      ..lineTo(8.5, 20)
-      ..lineTo(15.5, 20)
-      ..close();
-    canvas.drawPath(support, paint);
-    canvas.drawLine(const Offset(7, 21), const Offset(17, 21), paint);
-  }
-
-  @override
-  bool shouldRepaint(_SeesawPainter oldDelegate) => oldDelegate.color != color;
 }

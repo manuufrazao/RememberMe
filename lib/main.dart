@@ -5,9 +5,7 @@ import 'package:rememberme/firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const MyApp());
 }
 
@@ -21,11 +19,11 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF4387FF),
-          brightness: Brightness.dark,
+          seedColor: const Color(0xFF2868FF),
+          brightness: Brightness.light,
         ),
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFF080B14),
+        scaffoldBackgroundColor: const Color(0xFFF3F6FC),
       ),
       initialRoute: AppRoutes.splash,
       routes: AppRoutes.routes,

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:rememberme/calendar_page.dart';
+import 'package:rememberme/chat_page.dart';
 import 'package:rememberme/forgot_password_page.dart';
 import 'package:rememberme/home_page.dart';
 import 'package:rememberme/homepage.dart';
 import 'package:rememberme/register_page.dart';
+import 'package:rememberme/reminders_page.dart';
 import 'package:rememberme/splash_page.dart';
 
 class AppRoutes {
@@ -15,6 +18,7 @@ class AppRoutes {
   static const String settings = '/settings';
   static const String calendario = '/calendario';
   static const String lembretes = '/lembretes';
+  static const String chat = '/assistente';
 
   static final Map<String, WidgetBuilder> routes = {
     splash: (_) => const SplashPage(),
@@ -22,5 +26,8 @@ class AppRoutes {
     home: (_) => const HomePage(),
     register: (_) => const RegisterPage(),
     forgotPassword: (_) => const ForgotPasswordPage(),
+    chat: (_) => const ChatPage(),
+    calendario: (_) => const CalendarPage(),
+    lembretes: (_) => const RemindersPage(),
   };
 }
