@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rememberme/app_routes.dart';
+import 'package:rememberme/calendar_page.dart';
+import 'package:rememberme/chat_page.dart';
 import 'package:rememberme/home_page.dart';
 import 'package:rememberme/main.dart';
+import 'package:rememberme/reminders_page.dart';
+import 'package:rememberme/routine_data.dart';
 
 void main() {
   testWidgets('splash opens login and login opens registration', (
@@ -51,19 +56,67 @@ void main() {
     expect(find.text('Informe seu e-mail.'), findsOneWidget);
   });
 
-  testWidgets('home bottom navigation opens calendar and trophy tabs', (
+  testWidgets('home navigation opens assistant, calendar and reminders', (
     WidgetTester tester,
   ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: const HomePage(),
+        routes: {
+          AppRoutes.chat: (_) => const ChatPage(),
+          AppRoutes.calendario: (_) => const CalendarPage(),
+          AppRoutes.lembretes: (_) => const RemindersPage(),
+        },
+      ),
+    );
+
+    expect(find.text('Bom dia!'), findsOneWidget);
+
+    await tester.tap(find.text('Assistente'));
+    await tester.pumpAndSettle();
+    expect(find.text('Estou aqui para ouvir.'), findsOneWidget);
+
+    await tester.tap(find.text('Calendário'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sua rotina'), findsOneWidget);
+
+    await tester.tap(find.text('Lembretes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Próximos compromissos'), findsOneWidget);
+  });
+
+  testWidgets('home adds a commitment to today', (WidgetTester tester) async {
+    addTearDown(
+      () => RoutineStore.tasks.removeWhere(
+        (task) => task.title == 'Ler por dez minutos',
+      ),
+    );
     await tester.pumpWidget(const MaterialApp(home: HomePage()));
 
-    expect(find.text('Um espaço para guardar o que importa.'), findsOneWidget);
-
-    await tester.tap(find.text('Calendário').last);
+    await tester.tap(find.byTooltip('Adicionar compromisso'));
     await tester.pumpAndSettle();
-    expect(find.text('Seu calendário'), findsOneWidget);
-
-    await tester.tap(find.text('Troféus').last);
+    await tester.enterText(find.byType(TextField).first, 'Ler por dez minutos');
+    await tester.tap(find.text('Salvar'));
     await tester.pumpAndSettle();
-    expect(find.text('Seus troféus'), findsOneWidget);
+
+    expect(find.text('Ler por dez minutos'), findsOneWidget);
+  });
+
+  testWidgets('assistant listens and suggests a gentle next step', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: ChatPage()));
+
+    await tester.enterText(
+      find.byType(TextField),
+      'Estou cansado e não consigo começar',
+    );
+    await tester.tap(find.byTooltip('Enviar mensagem'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Faz sentido que seja mais difícil'),
+      findsOneWidget,
+    );
   });
 }
